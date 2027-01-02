@@ -38,33 +38,38 @@ class Product:
 
 
 class Category:
-    category_count = 0
-    product_count = 0
+    """Класс, описывающий категорию товаров."""
 
-    def __init__(self, name: str, description: str, products: list = None):
+    category_count: int = 0
+    product_count: int = 0
+
+    def __init__(
+        self,
+        name: str,
+        description: str,
+        products: list[Product] | None = None,
+    ) -> None:
         self.name = name
         self.description = description
-        # Приватный атрибут — список товаров
-        self.__products = products if products is not None else []
+        self.__products: list[Product] = products if products is not None else []
 
         Category.category_count += 1
         Category.product_count += len(self.__products)
 
-    def add_product(self, product):
+    def add_product(self, product: Product) -> None:
         """Добавляет товар в категорию."""
+        if not isinstance(product, Product):
+            raise TypeError("В категорию можно добавлять только объекты Product")
         self.__products.append(product)
         Category.product_count += 1
 
     @property
-    def products(self):
-        """Геттер: возвращает строковое представление списка товаров."""
-        result = ""
-        for product in self.__products:
-            result += (
-                f"{product.name}, {product.price} руб. "
-                f"Остаток: {product.quantity} шт.\n"
-            )
-        return result
+    def products(self) -> str:
+        """Возвращает строку со всеми продуктами категории по шаблону."""
+        return "".join(
+            f"{product.name}, {product.price} руб. Остаток: {product.quantity} шт.\n"
+            for product in self.__products
+        )
 
 
 if __name__ == "__main__":
